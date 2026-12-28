@@ -11,7 +11,11 @@ The goal is behavioral equivalence. The package preserves the original
 sequence, status markers, confirmations, Git checkpoints, project artifacts,
 and skill handoffs. It adapts those operations to any compatible agent or
 harness by binding native file, command, Git, interaction, and skill-loading
-capabilities. The process and observable results stay the same.
+capabilities.
+
+A few behaviors differ on purpose, to fix a defect or to protect work that
+already exists in the project. [NOTICE.md](NOTICE.md#differences-from-upstream)
+lists every one.
 
 ## Canonical Source
 
@@ -227,11 +231,30 @@ Read the full contracts when you adapt the package to another harness:
 - [Capability contract](shared/capability-contract.md)
 - [Interaction contract](shared/interaction-contract.md)
 
+## Update an Existing Project
+
+A new package version updates the skills, not the projects that already use
+them. Each project keeps its own copy of `conductor/workflow.md`, and
+`conductor-setup` does not replace it.
+
+To adopt a workflow fix, compare the project copy with
+[`skills/conductor-setup/assets/workflow.md`](skills/conductor-setup/assets/workflow.md)
+and copy only the steps you want. Keep the parts you adapted to the project.
+Version 0.5.0 changes these steps:
+
+- **Task workflow:** step 9.3.
+- **Phase checkpointing protocol:** steps 2.1, 2.2, 7.2, and 8.1. Copy step 6
+  along with 7.2 and 8.1, because both use the commit that it identifies.
+
 ## Safety and Git Rules
 
 The skills inspect project state before they change it. They keep pre-existing
-changes separate from review fixes. They stage only the paths needed for a
-commit and verify the staged result before they commit.
+changes separate from their own. They stage only the paths needed for a commit
+and verify the staged result before they commit.
+
+`conductor-implement` and `conductor-review` stop when pre-existing changes
+overlap the files they need to write. They list any other uncommitted file,
+leave it untouched, and continue.
 
 Destructive actions require explicit confirmation. A hard reset is available
 only when the protocol proves that it is safe to offer. External skills require

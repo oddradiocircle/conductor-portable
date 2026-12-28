@@ -206,20 +206,36 @@ Adhere to this sequence precisely.
     -   Create the track's workspace at `conductor/tracks/<track_id>/`.
 
 4.  **Write Track Artifacts:**
-    -   **Metadata:** Create `metadata.json` with the track ID, type, status ("new"), and timestamps.
+    -   **Metadata:** Create `metadata.json` with the track ID, type, status ("new"), and timestamps. This status only records creation; the marker in the **Tracks Registry** is the track's current status.
     -   **Documents:** Write the confirmed `spec.md` and `plan.md` to the track directory.
     -   **Track Handshake:** Create `conductor/tracks/<track_id>/index.md` linking to the local spec, plan, and metadata.
 
 5.  **Update Tracks Registry:**
     -   Open the **Tracks Registry** file (resolved via `conductor/index.md`).
     -   Append the new track entry at the end of the file. Create the file if this is the first track.
-    -   Format: `markdown --- - [ ] **Track: <Track Description>** *Link: [<Relative path to the new track's index.md>](<Relative path to the new track's index.md>)*`
+    -   Format:
+
+        ```markdown
+        ---
+
+        - [ ] **Track: <Track Description>**
+          *Link: [<Relative path to the new track's index.md>](<Relative path to the new track's index.md>)*
+        ```
+
     -   **CRITICAL:** The link MUST be a valid relative path from the `Tracks Registry` file to the new track's `index.md` file.
 
 6.  **Register Tracks in Handshake:**
     -   You MUST ensure that the project's primary source of truth (`conductor/index.md`) points to the tracks infrastructure.
     -   If the links are missing (typically during the first track), update `conductor/index.md` to include a "## Tracks" section with links to both the **Tracks Registry** and the **Tracks Directory**.
-    -   **Example Addition:** `markdown ## Tracks - [Tracks Registry](./tracks.md) - [Tracks Directory](./tracks/)`
+    -   **Example Addition:**
+
+        ```markdown
+        ## Tracks
+
+        - [Tracks Registry](./tracks.md)
+        - [Tracks Directory](./tracks/)
+        ```
+
     -   **Integrity:** Ensure the links use valid relative paths from `conductor/index.md`.
 
 7.  **Finalize Changes:**

@@ -31,5 +31,9 @@ Status markers are also normative:
 - `[~]` in progress;
 - `[x]` complete.
 
+The marker in `tracks.md` is the authoritative status of a track. The `status`
+field in `metadata.json` only records that the track was created. No skill reads
+or updates it.
+
 Links in `index.md`, track indexes, and the tracks registry must be valid
 relative links from the file containing them.

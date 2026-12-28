@@ -94,8 +94,14 @@ Before starting the review process, you MUST locate and read the project's found
     -   If no input was provided and the **Tracks Registry** exists, read it.
     -   Look for a track marked as `[~]` (In Progress).
     -   **If one exists:** Ask the user for confirmation using a **Yes/No question** to proceed with reviewing that specific track.
-    -   **If the registry is absent, no track is in progress, or the user
-        declines:** Ask the user to clarify what they would like to review by
+    -   **If none is in progress, or the user declines:** Look for tracks marked
+        as `[x]` (Completed) that are still in the registry. If any exist, offer
+        the most recently completed ones, three at most, using a
+        **multiple-choice question** that also offers `current` for uncommitted
+        changes. Order them by the date of the commit that marked each one
+        complete.
+    -   **If the registry is absent, no track is in either state, or the user
+        declines again:** Ask the user to clarify what they would like to review by
         asking an **open question**, suggesting available options such as
         `current` for uncommitted changes and, when a registry exists, a track
         name.
@@ -108,9 +114,8 @@ Before starting the review process, you MUST locate and read the project's found
     and `git status --porcelain=v1 -z --untracked-files=all`. Parse the status as
     NUL-delimited records, then save a SHA-256 and content snapshot for every
     untracked file as the untracked content manifest. Preserve both baseline
-    patches and that manifest as the exact pre-existing changes. Mark the
-    baseline dirty if any record or patch exists; never treat baseline content as
-    review output.
+    patches and that manifest as the exact pre-existing changes. Never treat
+    baseline content as review output.
 2.  **Load Project Context:**
     -   Read `product-guidelines.md` and `tech-stack.md`.
     -   **CRITICAL:** Check for the existence of `conductor/code_styleguides/` directory.
@@ -124,6 +129,13 @@ Before starting the review process, you MUST locate and read the project's found
     -   Read the track's `plan.md`.
     -   **Extract Commits:** Parse `plan.md` to find recorded git commit hashes (usually in the "Completed" tasks or "History" section).
     -   **Determine Revision Range:** Identify the start (first commit parent) and end (last commit).
+    -   **Separate Other Tracks' Work:** List the commits in the range that
+        change files outside `conductor/` and are not recorded in this track's
+        `plan.md`. Look for each one in every `conductor/tracks/*/plan.md` and
+        `conductor/archive/*/plan.md`.
+        -   If another plan records it, leave its changes out of the findings
+            and fixes. Use `git show <sha> -- <file>` when a file mixes both.
+        -   If no plan records it, keep it in scope.
 4.  **Define the Change Source:**
     -   **Track changes:** Use `<revision_range>` derived from the track plan.
     -   **Current changes:** Collect the unstaged patch with
@@ -194,6 +206,7 @@ Before starting the review process, you MUST locate and read the project's found
 
 ## Verification Checks
 - [ ] **Plan Compliance**: [Yes/No/Partial] - [Comment]
+- [ ] **Commits Outside the Plan**: [None / <count> from other tracks, left out / <count> unrecorded, reviewed]
 - [ ] **Style Compliance**: [Pass/Fail]
 - [ ] **New Tests**: [Yes/No]
 - [ ] **Test Coverage**: [Yes/No/Partial]
@@ -243,13 +256,20 @@ If a finding contains a credential or secret, omit the diff entirely and use
 1.  **Check for Changes:** Compare the current staged patch, unstaged patch, and
     untracked content manifest with the exact saved baseline. Do not infer changes
     from porcelain status. Identify review fixes only from content differences.
-2.  **Dirty-Baseline Gate:** If the baseline was dirty, do not stage, commit,
-    archive, or delete anything during this review. Leave non-overlapping fixes
-    uncommitted, verify the baseline patches and untracked manifest are unchanged,
-    report the review-fix paths separately, HALT before any commit operation in
-    this section, and skip Section 3.3. Ask the user to commit or stash their
-    original work and rerun review.
-3.  **Condition for Action (Clean Baseline Only):**
+2.  **Baseline Overlap Gate:** Compare the baseline paths with the paths this
+    section and Section 3.3 may write: the files changed by the review fixes, the
+    track's directory, its archive destination, and the **Tracks Registry**.
+    -   **If any of them overlap, or the review scope is `current`:** Do not
+        stage, commit, archive, or delete anything during this review. Leave
+        non-overlapping fixes uncommitted, verify the baseline patches and
+        untracked manifest are unchanged, report the review-fix paths separately,
+        HALT before any commit operation in this section, and skip Section 3.3.
+        Ask the user to commit or stash their original work and rerun review.
+    -   **Otherwise:** List any baseline paths to the user and continue. Never
+        stage, modify, or discard them. If the baseline has staged paths, commit
+        with `git commit --only -- <paths>` so they stay staged and out of the
+        commit. They are the only other paths a staged diff may contain.
+3.  **Condition for Action (Gate Passed):**
     -   If NO changes are detected, proceed to '3.3 Track Cleanup'.
     -   If changes are detected:
         a. **Check for Track Context:**
@@ -289,7 +309,7 @@ If a finding contains a credential or secret, omit the diff entirely and use
 
 ### 3.3 Track Cleanup
 
-1. **Context Check:** If you are NOT reviewing a specific track (e.g., just reviewing current changes without a track context), or if the baseline was dirty, SKIP this entire section.
+1. **Context Check:** If you are NOT reviewing a specific track (e.g., just reviewing current changes without a track context), or if the Baseline Overlap Gate halted, SKIP this entire section.
 
 2. **Ask for User Choice:** Ask the user what they would like to do with the track using a **multiple-choice** question with the following options:
     - **Archive:** Move to `conductor/archive/` and remove from the tracks file.
