@@ -13,6 +13,19 @@ and skill handoffs. It adapts those operations to any compatible agent or
 harness by binding native file, command, Git, interaction, and skill-loading
 capabilities. The process and observable results stay the same.
 
+## Canonical Source
+
+This repository is the canonical source for the six Conductor skills listed
+below. Copies installed under a project's `.agents/skills/`, `.claude/skills/`,
+`.gemini/skills/`, `.opencode/skills/`, or another harness-specific directory
+are distribution copies kept for cross-tool compatibility; they are not
+independent sources of truth.
+
+When a project copy differs from this repository, reconcile it from the
+matching skill under `skills/` here. Keep the project's `skills-lock.json`
+pointing to `oddradiocircle/conductor-portable` so the provenance remains
+machine-readable as well as documented.
+
 ## Choose This Package When
 
 Use this package when a project needs a repeatable workflow with project
