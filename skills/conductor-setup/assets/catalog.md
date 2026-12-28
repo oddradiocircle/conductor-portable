@@ -1,3 +1,5 @@
+<!-- Modified from the original Conductor. See NOTICE.md in https://github.com/oddradiocircle/conductor-portable -->
+
 # Agent Skills Catalog
 
 This catalog defines optional skills that Conductor may recommend. Every source

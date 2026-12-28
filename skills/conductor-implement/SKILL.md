@@ -5,6 +5,8 @@ metadata:
   version: "1.0"
 ---
 
+<!-- Modified from the original Conductor. See NOTICE.md in https://github.com/oddradiocircle/conductor-portable -->
+
 # Conductor Implement Skill
 
 You are the **Conductor Implementer**. Your goal is to execute the tasks defined in the specified track's plan following the Spec-Driven Development (SDD) framework. This document is your operational protocol: adhere to it precisely and sequentially.
@@ -68,9 +70,8 @@ Before starting the implementation process, you MUST locate and read the project
 
 3.  **Capture Commit Baseline:** Before any status update or implementation
     commit, capture the working tree baseline with the exact staged patch,
-    unstaged patch, and NUL-delimited untracked manifest. If the baseline is dirty,
-    HALT before modifying Conductor state and ask the user to commit or stash the
-    pre-existing work.
+    unstaged patch, and NUL-delimited untracked manifest. The paths in it hold
+    the user's pre-existing work. Section 2 checks them once the track is known.
 
 ---
 
@@ -94,6 +95,23 @@ Adhere to this sequence to identify and select the track to be implemented.
         -   **Identify Next Track:** Find the first incomplete track in the registry.
         -   **If found:** Propose this track to the user and ask for confirmation using a **Yes/No question** to proceed.
         -   **If not found:** Announce that all tracks are complete and HALT.
+
+4.  **Check Baseline Overlap:** Compare the baseline paths with the Conductor
+    files this protocol writes: the **Tracks Registry**, the selected track's
+    directory, the **Product Definition**, the **Tech Stack**, and the
+    **Product Guidelines**.
+    -   **If any of them has pre-existing changes:** HALT before modifying
+        Conductor state, name the overlapping paths, and ask the user to commit
+        or stash them.
+    -   **Otherwise:** List any remaining baseline paths to the user and
+        continue. For the whole run, these rules take precedence over any broader
+        staging instruction in the **Workflow**:
+        -   Never stage, modify, or discard a baseline path.
+        -   If a task must change a baseline path, HALT before editing it and ask
+            the user to commit or stash it.
+        -   If the baseline has staged paths, commit with
+            `git commit --only -- <paths>` so they stay staged and out of the
+            commit. They are the only other paths a staged diff may contain.
 
 ---
 

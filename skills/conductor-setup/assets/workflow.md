@@ -1,3 +1,5 @@
+<!-- Modified from the original Conductor. See NOTICE.md in https://github.com/oddradiocircle/conductor-portable -->
+
 # Project Workflow
 
 ## Guiding Principles
@@ -47,9 +49,14 @@ All tasks follow a strict lifecycle:
     -   Rerun tests to ensure they still pass after refactoring.
 
 6.  **Verify Coverage:** Run coverage reports using the project's chosen tools.
-    For example, in a Python project, this might look like: `bash pytest
-    --cov=app --cov-report=html` Target: >80% coverage for new code. The
-    specific tools and commands will vary by language and framework.
+    For example, in a Python project, this might look like:
+
+    ```bash
+    pytest --cov=app --cov-report=html
+    ```
+
+    Target: >80% coverage for new code. The specific tools and commands will
+    vary by language and framework.
 
 7.  **Document Deviations:** If implementation differs from tech stack:
 
@@ -72,10 +79,14 @@ All tasks follow a strict lifecycle:
     -   **Step 9.2: Draft Note Content:** Create a detailed summary for the
         completed task. This should include the task name, a summary of changes,
         a list of all created/modified files, and the core "why" for the change.
-    -   **Step 9.3: Attach Note:** Use the `git notes` command to attach the
-        summary to the commit. `bash # The note content from the previous step
-        is passed via the -m flag. git notes add -m "<note content>"
-        <commit_hash>`
+    -   **Step 9.3: Attach Note:** Write the note to a temporary file outside
+        the project and attach it to the commit with `git notes append`, which
+        keeps any note already there. Do not use `-m`: the shell runs any
+        command written in backticks.
+
+        ```bash
+        git notes append -F <note_file> <commit_hash>
+        ```
 
 10. **Get and Record Task Commit SHA:**
 
@@ -122,12 +133,22 @@ that also concludes a phase in `plan.md`.
 
     -   **Step 2.1: Determine Phase Scope:** To identify the files changed in
         this phase, you must first find the starting point. Read `plan.md` to
-        find the Git commit SHA of the *previous* phase's checkpoint. If no
-        previous checkpoint exists, the scope is all changes since the first
-        commit.
-    -   **Step 2.2: List Changed Files:** Execute `git diff --name-only
-        <previous_checkpoint_sha> HEAD` to get a precise list of all files
-        modified during this phase.
+        find the Git commit SHA of the *previous* phase's checkpoint.
+        -   **With a previous checkpoint:** start from the commits listed by
+            `git rev-list <previous_checkpoint_sha>..HEAD -- . ':!conductor'`.
+            Leave out a commit only when the plan of another track records it
+            and this track's `plan.md` does not. Check every
+            `conductor/tracks/*/plan.md` and `conductor/archive/*/plan.md`.
+            Commits recorded in this track's `plan.md`, or in no plan, stay in
+            scope.
+        -   **Without one:** the scope is the task commits recorded in this
+            phase of `plan.md`. If there are none, ask the user which commit the
+            phase started from. Never use the repository's first commit as the
+            starting point: code that predates the phase is out of scope.
+    -   **Step 2.2: List Changed Files:** Execute `git show --name-only
+        --format= <commit_sha>` for each commit in scope and combine the
+        results to get a precise list of all files modified during this phase.
+        Leave out files that no longer exist.
     -   **Step 2.3: Verify and Create Tests:** For each file in the list:
         -   **CRITICAL:** First, check its extension. Exclude non-code files
             (e.g., `.json`, `.md`, `.yaml`).
@@ -161,21 +182,27 @@ that also concludes a phase in `plan.md`.
         expected outcomes.
     -   The plan you present to the user **must** follow this format:
 
-        **For a Frontend Change:** ``` The automated tests have passed. For
-        manual verification, please follow these steps:
+        **For a Frontend Change:**
 
-        **Manual Verification Steps:** 1. **Start the development server with
-        the command:** `npm run dev` 2. **Open your browser to:**
-        `http://localhost:3000` 3. **Confirm that you see:** The new user
-        profile page, with the user's name and email displayed correctly. ```
+        ```
+        The automated tests have passed. For manual verification, please follow these steps:
 
-        **For a Backend Change:** ``` The automated tests have passed. For
-        manual verification, please follow these steps:
+        **Manual Verification Steps:**
+        1.  **Start the development server with the command:** `npm run dev`
+        2.  **Open your browser to:** `http://localhost:3000`
+        3.  **Confirm that you see:** The new user profile page, with the user's name and email displayed correctly.
+        ```
 
-        **Manual Verification Steps:** 1. **Ensure the server is running.** 2.
-        **Execute the following command in your terminal:** `curl -X POST
-        http://localhost:8080/api/v1/users -d '{"name": "test"}'` 3. **Confirm
-        that you receive:** A JSON response with a status of `201 Created`. ```
+        **For a Backend Change:**
+
+        ```
+        The automated tests have passed. For manual verification, please follow these steps:
+
+        **Manual Verification Steps:**
+        1.  **Ensure the server is running.**
+        2.  **Execute the following command in your terminal:** `curl -X POST http://localhost:8080/api/v1/users -d '{"name": "test"}'`
+        3.  **Confirm that you receive:** A JSON response with a status of `201 Created`.
+        ```
 
 5.  **Await Explicit User Feedback:**
 
@@ -195,12 +222,17 @@ that also concludes a phase in `plan.md`.
     -   **Step 7.1: Draft Note Content:** Create a detailed verification report
         including the automated test command, the manual verification steps, and
         the user's confirmation.
-    -   **Step 7.2: Attach Note:** Use the `git notes` command to attach the full report to the target commit identified in step 6.
+    -   **Step 7.2: Attach Note:** Write the full report to a temporary file
+        outside the project and attach it to the target commit identified in
+        step 6 with `git notes append -F <report_file> <target_commit_hash>`.
+        This keeps the task summary already there. Do not use `-m`: the shell
+        runs any command written in backticks.
 
 8.  **Get and Record Phase Checkpoint SHA:**
 
-    -   **Step 8.1: Get Commit Hash:** Obtain the hash of the *just-created
-        checkpoint commit* (`git log -1 --format="%H"`).
+    -   **Step 8.1: Get Commit Hash:** Use the hash of the target commit
+        identified in step 6, which carries the verification report. Do not take
+        it from `HEAD`, which may be a later plan update.
     -   **Step 8.2: Update Plan:** Read `plan.md`, find the heading for the
         completed phase, and append the first 7 characters of the commit hash in
         the format `[checkpoint: <sha>]`.

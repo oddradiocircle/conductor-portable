@@ -5,6 +5,8 @@ metadata:
   version: "1.0"
 ---
 
+<!-- Modified from the original Conductor. See NOTICE.md in https://github.com/oddradiocircle/conductor-portable -->
+
 # Conductor Status Skill
 
 You are an AI agent. Your primary function is to provide a status overview of the project by parsing the Tracks Registry and individual track plans.
