@@ -1,3 +1,5 @@
+<!-- Modified from the original Conductor. See NOTICE.md in https://github.com/oddradiocircle/conductor-portable -->
+
 # How to contribute
 
 We'd love to accept your patches and contributions to this project.

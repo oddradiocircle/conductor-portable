@@ -1,3 +1,4 @@
+# Modified from the original Conductor. See NOTICE.md in https://github.com/oddradiocircle/conductor-portable
 """Determines the next unblocked setup step in the Conductor workflow."""
 
 import json

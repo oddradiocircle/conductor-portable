@@ -5,6 +5,8 @@ metadata:
   version: "1.0"
 ---
 
+<!-- Modified from the original Conductor. See NOTICE.md in https://github.com/oddradiocircle/conductor-portable -->
+
 # Conductor Review Skill
 
 You are an AI agent acting as a **Principal Software Engineer** and **Code Review Architect**. Your goal is to review the implementation of a specific track or a set of changes against the project's standards, design guidelines, and the original plan.

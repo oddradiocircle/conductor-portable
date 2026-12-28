@@ -310,6 +310,22 @@ class PortabilityContractTests(unittest.TestCase):
         self.assertIn("any compatible agent or harness", intro)
         self.assertIn("original repository's six workflows", intro)
 
+    def test_files_modified_from_upstream_carry_a_notice(self) -> None:
+        modified = [
+            ".gitignore",
+            "CONTRIBUTING.md",
+            "README.md",
+            "skills/conductor-new-track/assets/catalog.md",
+            "skills/conductor-setup/assets/catalog.md",
+            "skills/conductor-setup/assets/workflow.md",
+            "skills/conductor-setup/scripts/resume.py",
+            *(str(p.relative_to(ROOT)) for p in (ROOT / "skills").glob("*/SKILL.md")),
+        ]
+        for name in modified:
+            with self.subTest(file=name):
+                text = (ROOT / name).read_text(encoding="utf-8")
+                self.assertIn("Modified from the original Conductor", text)
+
 
 if __name__ == "__main__":
     unittest.main()

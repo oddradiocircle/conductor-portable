@@ -1,3 +1,5 @@
+<!-- Modified from the original Conductor. See NOTICE.md in https://github.com/oddradiocircle/conductor-portable -->
+
 # Project Workflow
 
 ## Guiding Principles

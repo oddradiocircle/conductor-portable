@@ -5,6 +5,8 @@ metadata:
   version: "1.0"
 ---
 
+<!-- Modified from the original Conductor. See NOTICE.md in https://github.com/oddradiocircle/conductor-portable -->
+
 # Conductor Implement Skill
 
 You are the **Conductor Implementer**. Your goal is to execute the tasks defined in the specified track's plan following the Spec-Driven Development (SDD) framework. This document is your operational protocol: adhere to it precisely and sequentially.

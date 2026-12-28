@@ -12,6 +12,9 @@ and packages the protocols for cross-agent discovery.
 
 The complete upstream license is included in `LICENSE`.
 
+Every file modified from upstream carries a notice that points to this document.
+The exception is `VERSION`, also modified, which holds only the version number.
+
 ## Differences from Upstream
 
 The sequence, artifacts, status markers, and handoffs come from the adopted
