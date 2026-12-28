@@ -19,9 +19,10 @@ revision. The following behaviors differ on purpose.
 
 ### Defects Fixed
 
-- **Phase scope:** without a previous checkpoint, phase verification covers the
-  task commits of that phase. Upstream covers every change since the first
-  commit of the repository.
+- **Phase scope:** phase verification leaves out commits that the plan of
+  another track records. Without a previous checkpoint, it covers only the task
+  commits of that phase. Upstream covers every change since the previous
+  checkpoint, or since the first commit of the repository.
 - **Phase checkpoint:** the recorded SHA is the commit that carries the
   verification report. Upstream asks for a "just-created checkpoint commit" that
   its own previous step forbids creating.

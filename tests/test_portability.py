@@ -93,7 +93,16 @@ class PortabilityContractTests(unittest.TestCase):
         normalized = " ".join(text.split())
         self.assertNotIn("all changes since the first commit", normalized)
         self.assertIn("the scope is the task commits recorded in this phase", normalized)
-        self.assertIn("git show --name-only --format= <task_commit_sha>", normalized)
+        self.assertIn("git show --name-only --format= <commit_sha>", normalized)
+
+    def test_phase_scope_leaves_out_only_commits_recorded_by_another_track(self) -> None:
+        text = (ROOT / "skills/conductor-setup/assets/workflow.md").read_text(encoding="utf-8")
+        normalized = " ".join(text.split())
+        self.assertNotIn("git diff --name-only <previous_checkpoint_sha> HEAD", normalized)
+        self.assertIn("git rev-list <previous_checkpoint_sha>..HEAD", normalized)
+        self.assertIn("`conductor/tracks/*/plan.md` and `conductor/archive/*/plan.md`", normalized)
+        self.assertIn("Leave out a commit only when the plan of another track records it", normalized)
+        self.assertIn("this track's `plan.md`, or in no plan, stay in scope", normalized)
 
     def test_phase_checkpoint_records_the_commit_with_the_report(self) -> None:
         text = (ROOT / "skills/conductor-setup/assets/workflow.md").read_text(encoding="utf-8")

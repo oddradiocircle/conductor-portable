@@ -131,17 +131,22 @@ that also concludes a phase in `plan.md`.
 
     -   **Step 2.1: Determine Phase Scope:** To identify the files changed in
         this phase, you must first find the starting point. Read `plan.md` to
-        find the Git commit SHA of the *previous* phase's checkpoint. If no
-        previous checkpoint exists, the scope is the task commits recorded in
-        this phase of `plan.md`. Never use the repository's first commit as the
-        starting point: code that predates the phase is out of scope.
-    -   **Step 2.2: List Changed Files:** Get a precise list of all files
-        modified during this phase:
-        -   With a previous checkpoint, execute `git diff --name-only
-            <previous_checkpoint_sha> HEAD`.
-        -   Without one, execute `git show --name-only --format=
-            <task_commit_sha>` for each task commit and combine the results.
-        -   If the phase has neither, ask the user which commit it started from.
+        find the Git commit SHA of the *previous* phase's checkpoint.
+        -   **With a previous checkpoint:** start from the commits listed by
+            `git rev-list <previous_checkpoint_sha>..HEAD -- . ':!conductor'`.
+            Leave out a commit only when the plan of another track records it
+            and this track's `plan.md` does not. Check every
+            `conductor/tracks/*/plan.md` and `conductor/archive/*/plan.md`.
+            Commits recorded in this track's `plan.md`, or in no plan, stay in
+            scope.
+        -   **Without one:** the scope is the task commits recorded in this
+            phase of `plan.md`. If there are none, ask the user which commit the
+            phase started from. Never use the repository's first commit as the
+            starting point: code that predates the phase is out of scope.
+    -   **Step 2.2: List Changed Files:** Execute `git show --name-only
+        --format= <commit_sha>` for each commit in scope and combine the
+        results to get a precise list of all files modified during this phase.
+        Leave out files that no longer exist.
     -   **Step 2.3: Verify and Create Tests:** For each file in the list:
         -   **CRITICAL:** First, check its extension. Exclude non-code files
             (e.g., `.json`, `.md`, `.yaml`).
