@@ -252,4 +252,4 @@ Adhere to this sequence precisely.
 8.  **Completion & Next Steps:**
     -   Inform the user that the track creation is complete and the registry has been updated.
     -   Ask the user if they would like to start the implementation right now using a **Yes/No question**.
-    -   **Internal Handoff:** If the user agrees, you MUST use the `conductor-implement` skill to begin work. Present the transition as a natural progression without mentioning the skill name.
+    -   **Internal Handoff:** If the user agrees, you MUST use the `conductor-implement` skill to begin work.
