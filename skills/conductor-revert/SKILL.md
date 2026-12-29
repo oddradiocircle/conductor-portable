@@ -179,7 +179,10 @@ Before starting the revert process, you MUST locate and read the project's found
 2.  **Handle Conflicts (Revert only):** If any revert command fails due to a merge conflict, halt and provide the user with clear instructions for manual resolution.
 3.  **Verify Plan State:** After execution, read the relevant **Implementation
     Plan** file(s) again to ensure the reverted item has been correctly reset. If
-    not, perform the minimum file edit, Stage only the corrected Implementation
-    Plan, verify the staged diff contains no other paths, and commit the
-    correction.
-4.  **Announce Completion:** Inform the user that the process is complete and the plan is synchronized.
+    not, present the minimum correction (ideally in a diff format) to the user
+    and ask for approval using a **Yes/No question** before you edit the file.
+    - **If Yes:** Perform the edit, Stage only the corrected Implementation
+      Plan, verify the staged diff contains no other paths, and commit the
+      correction.
+    - **If No:** Leave the Implementation Plan as it is.
+4.  **Announce Completion:** Inform the user that the process is complete and the plan is synchronized. If the user declined the correction, name the item that the plan still shows incorrectly instead.
