@@ -41,6 +41,8 @@ revision. The following behaviors differ on purpose.
   `tracks.md` as a project without tracks. Upstream treats it as a broken setup.
 - **Status markers:** `conductor-status` recognizes the three markers. Upstream
   names only the pending one.
+- **Visible handoff:** `conductor-new-track` no longer asks the agent to hide the
+  name of the next skill from the user. Upstream does.
 - **Examples:** six code examples that had collapsed into one line are readable
   again.
 

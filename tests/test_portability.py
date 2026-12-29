@@ -132,6 +132,12 @@ class PortabilityContractTests(unittest.TestCase):
         self.assertLess(detect.index("`[~]`"), detect.index("`[x]`"))
         self.assertIn("most recently completed", " ".join(detect.split()))
 
+    def test_handoffs_never_hide_the_next_skill_from_the_user(self) -> None:
+        for path in SKILLS:
+            text = path.read_text(encoding="utf-8")
+            with self.subTest(skill=path.parent.name):
+                self.assertNotIn("without mentioning the skill", text)
+
     def test_code_examples_are_not_collapsed_into_one_line(self) -> None:
         collapsed = re.compile(r"(?<!`)`(?:bash|markdown) |```[ \t]+\S|\S[ \t]+```[ \t]*$", re.M)
         for path in (*SKILLS, ROOT / "skills/conductor-setup/assets/workflow.md"):
