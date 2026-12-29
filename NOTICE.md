@@ -55,7 +55,8 @@ revision. The following behaviors differ on purpose.
 - **Commits:** each protocol commit stages only its own paths.
 - **Revert:** `conductor-revert` requires a clean working tree. It offers a hard
   reset only for unpublished commits at the end of the branch, with a backup
-  branch and a typed confirmation.
+  branch and a typed confirmation. It asks before it corrects the plan. Upstream
+  commits that correction without asking.
 - **Review:** `conductor-review` covers untracked files in current changes and
   redacts secrets in its report.
 - **External skills:** the complete skill is validated before the user approves

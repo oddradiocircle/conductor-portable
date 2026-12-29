@@ -251,6 +251,13 @@ class PortabilityContractTests(unittest.TestCase):
         self.assertIn("HALT before any revert command", normalized)
         self.assertIn("Stage only the corrected Implementation Plan", normalized)
 
+    def test_revert_asks_before_correcting_the_plan(self) -> None:
+        text = (ROOT / "skills/conductor-revert/SKILL.md").read_text(encoding="utf-8")
+        step = " ".join(text.split("**Verify Plan State:**", 1)[1].split())
+        self.assertIn("before you edit the file", step)
+        self.assertLess(step.index("Yes/No question"), step.index("Perform the edit"))
+        self.assertIn("If the user declined the correction", step)
+
     def test_review_redacts_secrets_and_preserves_preexisting_changes(self) -> None:
         text = (ROOT / "skills/conductor-review/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("[REDACTED]", text)
